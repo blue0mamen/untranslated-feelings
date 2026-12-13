@@ -5,7 +5,7 @@
 window.UF_CONFIG = {
   // Public URL without trailing slash. If it ever changes, also update index.html
   // (canonical, og:url, JSON-LD), robots.txt and sitemap.xml — see README.
-  SITE_URL: "https://feelings.syohosen.com",
+  SITE_URL: "https://untranslated-feelings.yulietada.workers.dev",
 
   SITE_NAME: { en: "Untranslated Feelings", ja: "名もなき感情の処方箋" },
 
