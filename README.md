@@ -33,14 +33,14 @@ Everything monetization-related is in **`public/assets/config.js`** — `PRODUCT
 
 ## Public URL
 
-Live at **https://untranslated-feelings.yulietada.workers.dev**
+Live at **https://feelings.syohosen.com**
 
 The URL (no trailing slash) is set in `public/assets/config.js` (`SITE_URL`, used for share links),
 `public/index.html` (canonical, og:url, JSON-LD), `public/robots.txt` and `public/sitemap.xml`.
 To move to a new domain, replace it in those four files at once (PowerShell, from the repo root):
 
 ```powershell
-$old = 'https://untranslated-feelings.yulietada.workers.dev'; $new = 'https://example.com'; Get-ChildItem public -Recurse -Include *.html,*.js,*.txt,*.xml | ForEach-Object { $c = [IO.File]::ReadAllText($_.FullName); if ($c.Contains($old)) { [IO.File]::WriteAllText($_.FullName, $c.Replace($old, $new)) } }
+$old = 'https://feelings.syohosen.com'; $new = 'https://example.com'; Get-ChildItem public -Recurse -Include *.html,*.js,*.txt,*.xml | ForEach-Object { $c = [IO.File]::ReadAllText($_.FullName); if ($c.Contains($old)) { [IO.File]::WriteAllText($_.FullName, $c.Replace($old, $new)) } }
 ```
 
 ## Run locally

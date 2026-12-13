@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://untranslated-feelings.yulietada.workers.dev/sitemap.xml
+Sitemap: https://feelings.syohosen.com/sitemap.xml
