@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Everything runs in the browser: no network connections are allowed (connect-src 'none'). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'self'">
+  <title>Untranslated Feelings — Name the Feeling, Get a Gentle Prescription Card</title>
+  <meta name="uf-title-en" content="Untranslated Feelings — Name the Feeling, Get a Gentle Prescription Card">
+  <meta name="uf-title-ja" content="名もなき感情の処方箋 — 言葉にならない気持ちに名前と処方箋を">
+  <meta name="description" content="Find words for feelings that have no name — emptiness, guilt while resting, not being able to accept compliments — and get a calm, shareable prescription card. 言葉にならないモヤモヤに名前をつけ、そっと寄り添う処方箋カードをつくる無料ツール。">
+  <link rel="canonical" href="__SITE_URL__/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="__SITE_URL__/">
+  <meta property="og:site_name" content="Untranslated Feelings">
+  <meta property="og:title" content="Untranslated Feelings — Some feelings don’t have names yet">
+  <meta property="og:description" content="Name the feeling, read a gentle prescription, and keep it as a quiet night-sky card. EN / 日本語.">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#0b1021">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/i18n.js"></script>
+  <script src="assets/config.js" defer></script>
+  <script src="assets/feelings.js" defer></script>
+  <script src="assets/card.js" defer></script>
+  <script src="assets/sky.js" defer></script>
+  <script src="assets/app.js" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Untranslated Feelings","alternateName":"名もなき感情の処方箋","url":"__SITE_URL__/","applicationCategory":"LifestyleApplication","operatingSystem":"Any","inLanguage":["en","ja"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="page">
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="./"><span class="brand-moon" aria-hidden="true"></span>
+          <span class="l-en">Untranslated Feelings</span><span class="l-ja">名もなき感情の処方箋</span></a>
+        <div class="lang-toggle" role="group" aria-label="Language / 言語">
+          <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-set-lang="ja" aria-pressed="false">JP</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <div class="eyebrow"><span class="l-en">A quiet place for unnamed feelings</span><span class="l-ja">名前のない気持ちの、静かな置き場所</span></div>
+        <h1>
+          <span class="l-en">Some feelings don’t have names yet.</span>
+          <span class="l-ja">名前のない気持ちにも、<br>居場所を。</span>
+        </h1>
+        <p>
+          <span class="l-en">Find the words for that hard-to-explain feeling, read a gentle prescription, and keep it as a night-sky card. Nothing you type leaves this device.</span>
+          <span class="l-ja">言葉にしづらいモヤモヤに名前をつけて、そっと寄り添う処方箋を受けとり、夜空のカードとして残しましょう。入力した内容は、この端末の外には送信されません。</span>
+        </p>
+      </section>
+
+      <section class="panel" id="finder" aria-labelledby="finder-title">
+        <h2 class="step-title" id="finder-title"><span class="l-en">How does tonight feel?</span><span class="l-ja">今夜は、どんな気持ち？</span></h2>
+        <p class="step-sub"><span class="l-en">Describe it in your own words, or browse by theme and mood.</span><span class="l-ja">自分の言葉で書いてみるか、テーマや気分から探してみてください。</span></p>
+
+        <form class="ask" id="ask-form" autocomplete="off">
+          <label for="ask-input" class="sr-only"><span class="l-en">Describe your feeling</span><span class="l-ja">気持ちを言葉で入力</span></label>
+          <input id="ask-input" type="text" maxlength="120"
+            placeholder="e.g. I rested all day but feel guilty"
+            data-en-placeholder="e.g. I rested all day but feel guilty"
+            data-ja-placeholder="例：一日休んだのに、なぜか罪悪感がある">
+          <button class="btn btn-primary" type="submit"><span class="l-en">Find my feeling</span><span class="l-ja">気持ちを探す</span></button>
+        </form>
+        <p class="hint" id="hint" role="status" aria-live="polite"></p>
+
+        <div class="filters">
+          <div class="chip-row" id="cat-chips" role="group" data-en-aria-label="Theme" data-ja-aria-label="テーマ"></div>
+          <div class="chip-row" id="mood-chips" role="group" data-en-aria-label="Mood" data-ja-aria-label="気分"></div>
+        </div>
+        <ul class="feelings" id="feelings"></ul>
+      </section>
+
+      <section class="card-section" id="card-section" hidden aria-labelledby="card-title">
+        <h2 class="sr-only" id="card-title"><span class="l-en">Your prescription card</span><span class="l-ja">あなたの処方箋カード</span></h2>
+        <div class="card-layout">
+          <div>
+            <div class="card-frame"><canvas id="card" width="1080" height="1350" role="img"></canvas></div>
+            <p class="sr-only" id="card-text"></p>
+            <a class="card-link" id="card-link" href="#" target="_blank" rel="noopener" hidden></a>
+          </div>
+          <div class="panel controls">
+            <div>
+              <h3><span class="l-en">Card style</span><span class="l-ja">カードのデザイン</span></h3>
+              <div class="themes" id="themes">
+                <button type="button" class="swatch" data-theme="midnight" aria-pressed="true"><span></span></button>
+                <button type="button" class="swatch" data-theme="constellation" aria-pressed="false"><span></span></button>
+                <button type="button" class="swatch" data-theme="moonrise" aria-pressed="false"><span></span></button>
+              </div>
+            </div>
+            <div class="control-buttons">
+              <button type="button" class="btn btn-primary" id="btn-download"><span aria-hidden="true">↓</span><span class="l-en">Save as image (PNG)</span><span class="l-ja">画像で保存（PNG）</span></button>
+              <button type="button" class="btn" id="btn-copy"><span class="l-en">Copy share text</span><span class="l-ja">シェア用テキストをコピー</span></button>
+              <button type="button" class="btn" id="btn-share" hidden><span class="l-en">Share…</span><span class="l-ja">共有…</span></button>
+              <button type="button" class="btn" id="btn-x"><span class="l-en">Post on X</span><span class="l-ja">Xに投稿</span></button>
+              <button type="button" class="btn btn-quiet" id="btn-again"><span class="l-en">Find another feeling</span><span class="l-ja">別の気持ちを探す</span></button>
+            </div>
+            <p class="toast" id="toast" role="status" aria-live="polite"></p>
+            <pre class="share-preview" id="share-preview"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="night-shelf" aria-labelledby="shelf-title">
+        <h2 id="shelf-title"><span class="l-en">For quieter nights</span><span class="l-ja">静かな夜を、もう少しだけ</span></h2>
+        <p><span class="l-en">If tonight’s card helped, these keep the practice going — a few calm minutes with yourself before sleep.</span><span class="l-ja">今夜のカードが少しでも役に立ったなら。眠る前の数分、自分と静かに向き合う時間を続けるための道具です。</span></p>
+        <div class="products" id="products"></div>
+      </section>
+
+      <section class="how" aria-label="How it works">
+        <div class="panel">
+          <h3><span class="l-en">1. Find the words</span><span class="l-ja">1. 言葉を見つける</span></h3>
+          <p><span class="l-en">Pick from 24 everyday descriptions, or type your own.</span><span class="l-ja">24の身近な気持ちから選ぶか、自分の言葉で入力します。</span></p>
+        </div>
+        <div class="panel">
+          <h3><span class="l-en">2. Read it gently</span><span class="l-ja">2. やさしく読む</span></h3>
+          <p><span class="l-en">A name, what it feels like, a prescription and one small step for tonight.</span><span class="l-ja">名前・ニュアンス・処方箋・今夜できる小さな一歩をまとめます。</span></p>
+        </div>
+        <div class="panel">
+          <h3><span class="l-en">3. Keep or share</span><span class="l-ja">3. 残す・届ける</span></h3>
+          <p><span class="l-en">Save the card as an image or share it with someone who might feel the same.</span><span class="l-ja">画像で保存したり、同じ気持ちを抱えていそうな誰かに届けたり。</span></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p class="care-note">
+          <span class="l-en">These cards are words of comfort, not medical or psychological advice. If heavy feelings last or you feel unsafe, please reach out to someone you trust or a local support line.</span>
+          <span class="l-ja">このカードは心をやわらげるための言葉であり、医療・心理の専門的な助言ではありません。つらい気持ちが続くときや、自分を傷つけてしまいそうなときは、信頼できる人や公的な相談窓口に相談してください。</span>
+        </p>
+        <p><span class="l-en">100% in your browser · no cookies · no tracking</span><span class="l-ja">すべてブラウザ内で処理・Cookieなし・トラッキングなし</span></p>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

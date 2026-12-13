@@ -1,0 +1,12 @@
+// Cloudflare Workers — static assets only (no Worker script, no server code).
+// Deploy: `npx wrangler deploy`, or connect the GitHub repo in Cloudflare (Workers & Pages → Create → Import a repository)
+// with build command left empty and deploy command `npx wrangler deploy`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "untranslated-feelings",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  }
+}

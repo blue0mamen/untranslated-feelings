@@ -1,0 +1,57 @@
+# Untranslated Feelings / 名もなき感情の処方箋
+
+Find words for feelings that have no name, and get a calm night-sky “prescription card”
+(name · nuance · gentle prescription · one small step for tonight). EN / 日本語.
+100% static and client-side — no server code, no paid APIs, no network calls (`connect-src 'none'`).
+
+## Structure
+
+```
+wrangler.jsonc            Cloudflare Workers static-assets config (serves ./public)
+public/
+  index.html              The app (single page)
+  404.html                Not-found page
+  robots.txt, sitemap.xml SEO files (contain the __SITE_URL__ placeholder)
+  _headers                Security headers
+  assets/
+    config.js             ★ All links, product names, prices, CTA text, hashtags, SITE_URL
+    feelings.js           24 feelings × EN/JA (label, name, nuance, prescription, action, keywords) + categories/moods
+    i18n.js               EN/JP toggle (default EN, remembered, ?lang=ja works)
+    card.js               Canvas card renderer (1080×1350 PNG, 3 themes: Midnight / Constellation / Moonrise)
+    sky.js                Slow, dim starfield background (respects prefers-reduced-motion)
+    app.js                Finder, free-text matching, card actions (PNG, copy, X, Web Share)
+    styles.css            Night-sky design tokens
+```
+
+## Edit links and products
+
+Everything monetization-related is in **`public/assets/config.js`** — `PRODUCTS` (url, name, desc, cta, price),
+`CARD_LINK_PRODUCT` / `CARD_LINK_TEXT` (the link under the card) and `HASHTAGS`. No other file needs editing.
+
+## Set the public URL
+
+`__SITE_URL__` (no trailing slash) appears in `config.js`, `index.html`, `robots.txt` and `sitemap.xml`.
+Replace all of them at once (PowerShell, from the repo root):
+
+```powershell
+$u = 'https://your-name.workers.dev'; Get-ChildItem public -Recurse -Include *.html,*.js,*.txt,*.xml | ForEach-Object { $c = [IO.File]::ReadAllText($_.FullName); if ($c.Contains('__SITE_URL__')) { [IO.File]::WriteAllText($_.FullName, $c.Replace('__SITE_URL__', $u)) } }
+```
+
+Until it is replaced, share text simply omits the link.
+
+## Run locally
+
+Any static server pointed at `public/` works, e.g. `npx serve public` or `npx wrangler dev`.
+
+## Deploy (Cloudflare Workers, free)
+
+- CLI: `npx wrangler deploy`
+- Git: Cloudflare dashboard → Workers & Pages → Create → Import a repository → build command empty, deploy command `npx wrangler deploy`.
+
+## Add a feeling
+
+Append an object to `UF_FEELINGS` in `feelings.js` (both `en` and `ja`). The card number is its position in the list.
+
+## Care note
+
+The cards are words of comfort, not medical or psychological advice. The footer points people to trusted people / local support lines.
