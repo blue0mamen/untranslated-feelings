@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# __SITE_URL__ is a placeholder — replace it with the public URL (see README).
-Sitemap: __SITE_URL__/sitemap.xml
+Sitemap: https://untranslated-feelings.yulietada.workers.dev/sitemap.xml

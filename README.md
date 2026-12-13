@@ -14,7 +14,7 @@ wrangler.jsonc            Cloudflare Workers static-assets config (serves ./publ
 public/
   index.html              The app (single page)
   404.html                Not-found page
-  robots.txt, sitemap.xml SEO files (contain the __SITE_URL__ placeholder)
+  robots.txt, sitemap.xml SEO files (point to the live URL)
   _headers                Security headers
   assets/
     config.js             ★ All links, product names, prices, CTA text, hashtags, SITE_URL
@@ -31,16 +31,17 @@ public/
 Everything monetization-related is in **`public/assets/config.js`** — `PRODUCTS` (url, name, desc, cta, price),
 `CARD_LINK_PRODUCT` / `CARD_LINK_TEXT` (the link under the card) and `HASHTAGS`. No other file needs editing.
 
-## Set the public URL
+## Public URL
 
-`__SITE_URL__` (no trailing slash) appears in `config.js`, `index.html`, `robots.txt` and `sitemap.xml`.
-Replace all of them at once (PowerShell, from the repo root):
+Live at **https://untranslated-feelings.yulietada.workers.dev**
+
+The URL (no trailing slash) is set in `public/assets/config.js` (`SITE_URL`, used for share links),
+`public/index.html` (canonical, og:url, JSON-LD), `public/robots.txt` and `public/sitemap.xml`.
+To move to a new domain, replace it in those four files at once (PowerShell, from the repo root):
 
 ```powershell
-$u = 'https://your-name.workers.dev'; Get-ChildItem public -Recurse -Include *.html,*.js,*.txt,*.xml | ForEach-Object { $c = [IO.File]::ReadAllText($_.FullName); if ($c.Contains('__SITE_URL__')) { [IO.File]::WriteAllText($_.FullName, $c.Replace('__SITE_URL__', $u)) } }
+$old = 'https://untranslated-feelings.yulietada.workers.dev'; $new = 'https://example.com'; Get-ChildItem public -Recurse -Include *.html,*.js,*.txt,*.xml | ForEach-Object { $c = [IO.File]::ReadAllText($_.FullName); if ($c.Contains($old)) { [IO.File]::WriteAllText($_.FullName, $c.Replace($old, $new)) } }
 ```
-
-Until it is replaced, share text simply omits the link.
 
 ## Run locally
 
