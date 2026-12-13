@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <!-- Everything runs in the browser: no network connections are allowed (connect-src 'none'). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'self'">
+  <!-- Everything runs in the browser: scripts can't open network connections (connect-src 'none').
+       The only outside requests are the Zen Maru Gothic font files from Google Fonts; no user text is sent. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'self'">
   <title>Untranslated Feelings — Name the Feeling, Get a Gentle Prescription Card</title>
   <meta name="uf-title-en" content="Untranslated Feelings — Name the Feeling, Get a Gentle Prescription Card">
   <meta name="uf-title-ja" content="名もなき感情の処方箋 — 言葉にならない気持ちに名前と処方箋を">
@@ -19,6 +20,9 @@
   <meta name="theme-color" content="#0b1021">
   <meta name="color-scheme" content="dark">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&amp;display=swap">
   <link rel="stylesheet" href="assets/styles.css">
   <script src="assets/i18n.js"></script>
   <script src="assets/config.js" defer></script>

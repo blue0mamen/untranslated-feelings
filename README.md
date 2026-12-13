@@ -2,7 +2,10 @@
 
 Find words for feelings that have no name, and get a calm night-sky “prescription card”
 (name · nuance · gentle prescription · one small step for tonight). EN / 日本語.
-100% static and client-side — no server code, no paid APIs, no network calls (`connect-src 'none'`).
+100% static and client-side — no server code, no paid APIs, no network calls from scripts (`connect-src 'none'`).
+The only outside request is the rounded font **Zen Maru Gothic** (SIL OFL) from Google Fonts; nothing the user types is sent.
+To self-host it instead, put the woff2 files in `public/assets/fonts/`, add `@font-face` rules to `styles.css`,
+and remove the Google Fonts `<link>` tags and domains from the CSP in `index.html`.
 
 ## Structure
 

@@ -14,10 +14,10 @@
   --accent: #c9d3f5;                  /* pale star blue */
   --gold: #e6d8b0;                    /* soft candle / star gold, used sparingly */
   --radius: 18px;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia,
-    "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
+  /* Rounded type everywhere. Zen Maru Gothic (Google Fonts) first; system rounded fonts as fallback. */
+  --sans: "Zen Maru Gothic", ui-rounded, "Hiragino Maru Gothic ProN", "SF Pro Rounded", "Arial Rounded MT Bold",
+    "Yu Gothic UI", Meiryo, system-ui, sans-serif;
+  --serif: var(--sans);
 }
 
 * { box-sizing: border-box; }

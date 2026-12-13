@@ -123,7 +123,12 @@
     const site = siteReady() ? new URL(CFG.SITE_URL).host : CFG.SITE_NAME[L];
     const date = new Intl.DateTimeFormat(L === 'ja' ? 'ja-JP' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date());
     const canvas = $('#card');
-    window.UF_CARD.render(canvas, c.d, { lang: L, theme: state.theme, no: c.no, seed: c.id === 'custom' ? state.custom : c.id, date, site });
+    const opts = { lang: L, theme: state.theme, no: c.no, seed: c.id === 'custom' ? state.custom : c.id, date, site };
+    window.UF_CARD.render(canvas, c.d, opts);
+    // Redraw once the rounded web font's glyphs for this card have arrived.
+    const key = JSON.stringify(opts);
+    renderCard.key = key;
+    renderCard.ready = window.UF_CARD.fontsFor(c.d, L).then(() => { if (renderCard.key === key) window.UF_CARD.render(canvas, c.d, opts); });
     canvas.setAttribute('aria-label', T[L].cardAlt(c.d));
     $('#card-text').textContent = T[L].cardAlt(c.d);
     $('#share-preview').textContent = shareText();
@@ -168,8 +173,9 @@
   /* ---------- actions ---------- */
   function toast(msg) { const t = $('#toast'); t.textContent = msg; clearTimeout(toast.t); toast.t = setTimeout(() => { t.textContent = ''; }, 3500); }
 
-  function download() {
+  async function download() {
     const c = current(); if (!c) return;
+    await renderCard.ready;
     $('#card').toBlob((blob) => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -198,6 +204,7 @@
     const c = current(); if (!c) return;
     const text = shareText();
     try {
+      await renderCard.ready;
       const blob = await new Promise((r) => $('#card').toBlob(r, 'image/png'));
       const file = new File([blob], `untranslated-feeling-${c.id}.png`, { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], text, title: T[lang()].shareTitle });

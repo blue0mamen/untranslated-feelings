@@ -24,8 +24,9 @@
   };
 
   const MOON = '#eef2ff', SUB = '#9aa5c4';
-  const SERIF = '"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif';
-  const SANS = 'system-ui,-apple-system,"Segoe UI",Roboto,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif';
+  // Rounded type, same as the page (Zen Maru Gothic, then system rounded fallbacks).
+  const SANS = '"Zen Maru Gothic",ui-rounded,"Hiragino Maru Gothic ProN","SF Pro Rounded","Arial Rounded MT Bold","Yu Gothic UI",Meiryo,sans-serif';
+  const SERIF = SANS;
 
   function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -131,7 +132,7 @@
     y += 18 * s;
     // name
     const nameSize = (d.name.length > (isJa ? 12 : 22) ? 64 : 80) * s;
-    ctx.font = `500 ${Math.round(nameSize)}px ${SERIF}`;
+    ctx.font = `700 ${Math.round(nameSize)}px ${SERIF}`;
     for (const ln of wrap(ctx, d.name, innerW)) { ops.push({ t: ln, font: ctx.font, color: MOON, align: 'center', y: y + nameSize }); y += nameSize * 1.28; }
     y += 20 * s;
     ops.push({ divider: true, y: y + 10 * s }); y += 54 * s;
@@ -200,5 +201,15 @@
     ctx.globalAlpha = 1;
   }
 
-  window.UF_CARD = { render, THEMES: Object.keys(THEMES) };
+  // Web fonts load lazily (and Japanese is split into many subsets), so ask for exactly the
+  // glyphs the card needs before drawing; resolves quickly once cached, or after 2.5 s at most.
+  function fontsFor(d, lang) {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    const L = LABELS[lang];
+    const text = [d.label, d.name, d.nuance, d.prescription, d.action, L.brand, L.nuance, L.rx, L.step, '「」“”0123456789No.∞✦'].join('');
+    const loads = [400, 500, 600, 700].map((wt) => document.fonts.load(`${wt} 32px "Zen Maru Gothic"`, text).catch(() => {}));
+    return Promise.race([Promise.all(loads), new Promise((r) => setTimeout(r, 2500))]);
+  }
+
+  window.UF_CARD = { render, fontsFor, THEMES: Object.keys(THEMES) };
 })();
