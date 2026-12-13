@@ -171,11 +171,25 @@
     ctx.textAlign = 'right'; ctx.fillText(opts.no, W - 120, 128);
     setSpacing(ctx, 0); ctx.globalAlpha = 1;
 
-    // constellation (seeded by the feeling, so each feeling has "its own" constellation)
-    constellation(ctx, th, rng(hash(opts.seed)), th.moon ? W / 2 - 90 : W / 2, 300, th.moon ? 520 : 640, 190);
+    // constellation (seeded by the feeling, so each feeling has "its own" constellation), softly behind the companion
+    ctx.save(); ctx.globalAlpha = opts.charImg ? 0.55 : 1;
+    constellation(ctx, th, rng(hash(opts.seed)), th.moon ? W / 2 - 90 : W / 2, 290, th.moon ? 520 : 700, 200);
+    ctx.restore();
 
-    // text, shrink-to-fit between constellation and footer
-    const top = 440, bottom = H - 150;
+    // companion character + its name
+    let top = 440;
+    if (opts.charImg) {
+      const size = 300;
+      ctx.drawImage(opts.charImg, W / 2 - size / 2, 128, size, size);
+      if (opts.charName) {
+        ctx.font = `500 26px ${SANS}`; ctx.fillStyle = th.gold; ctx.textAlign = 'center'; ctx.globalAlpha = 0.9;
+        setSpacing(ctx, 2); ctx.fillText(`✦ ${opts.charName} ✦`, W / 2, 448); setSpacing(ctx, 0); ctx.globalAlpha = 1;
+      }
+      top = 482;
+    }
+
+    // text, shrink-to-fit between the companion and footer
+    const bottom = H - 150;
     let s = 1, lay = layout(ctx, d, lang, s);
     while (lay.height > bottom - top && s > 0.62) { s -= 0.04; lay = layout(ctx, d, lang, s); }
     const offset = top + Math.max(0, (bottom - top - lay.height) / 2.4);
@@ -203,10 +217,10 @@
 
   // Web fonts load lazily (and Japanese is split into many subsets), so ask for exactly the
   // glyphs the card needs before drawing; resolves quickly once cached, or after 2.5 s at most.
-  function fontsFor(d, lang) {
+  function fontsFor(d, lang, extra) {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
     const L = LABELS[lang];
-    const text = [d.label, d.name, d.nuance, d.prescription, d.action, L.brand, L.nuance, L.rx, L.step, '「」“”0123456789No.∞✦'].join('');
+    const text = [d.label, d.name, d.nuance, d.prescription, d.action, L.brand, L.nuance, L.rx, L.step, extra || '', '「」“”0123456789No.∞✦'].join('');
     const loads = [400, 500, 600, 700].map((wt) => document.fonts.load(`${wt} 32px "Zen Maru Gothic"`, text).catch(() => {}));
     return Promise.race([Promise.all(loads), new Promise((r) => setTimeout(r, 2500))]);
   }

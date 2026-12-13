@@ -9,7 +9,7 @@
 
   const T = {
     en: {
-      all: 'All', any: 'Any', category: 'Theme', mood: 'Mood',
+      all: 'All', any: 'Any', category: 'Theme', mood: 'Mood', companion: 'Tonight’s companion',
       none: 'No feelings here yet. Try another theme or mood — or describe it in your own words above.',
       matchHint: (n) => n + ' feeling' + (n === 1 ? '' : 's') + ' that might be close.',
       customHint: 'No close match — so here is a card in your own words. Similar feelings are listed below.',
@@ -24,7 +24,7 @@
       themes: { midnight: 'Midnight', constellation: 'Constellation', moonrise: 'Moonrise' }
     },
     ja: {
-      all: 'すべて', any: '指定なし', category: 'テーマ', mood: '気分',
+      all: 'すべて', any: '指定なし', category: 'テーマ', mood: '気分', companion: '今夜のおともだち',
       none: 'この組み合わせにはまだ感情がありません。テーマや気分を変えるか、上の欄に自分の言葉で書いてみてください。',
       matchHint: (n) => '近いかもしれない気持ちが ' + n + ' 件あります。',
       customHint: 'ぴったりの言葉が見つからなかったので、あなたの言葉でカードをつくりました。近い気持ちは下に並んでいます。',
@@ -83,7 +83,9 @@
     const c = current(); if (!c) return '';
     const L = lang();
     const tags = (CFG.HASHTAGS[L] || []).map((h) => '#' + h).join(' ');
-    return [T[L].shareText(c.d), [tags, shareUrl()].filter(Boolean).join(' ')].filter(Boolean).join('\n\n');
+    const comp = companion(c.id);
+    const withComp = comp ? (L === 'ja' ? `今夜のおともだち：${comp.ja.name}` : `Tonight’s companion: ${comp.en.name}`) : '';
+    return [T[L].shareText(c.d), withComp, [tags, shareUrl()].filter(Boolean).join(' ')].filter(Boolean).join('\n\n');
   }
 
   /* ---------- finder ---------- */
@@ -110,25 +112,41 @@
     const L = lang();
     const list = filtered();
     $('#feelings').innerHTML = list.length
-      ? list.map((f) => `<li><button type="button" class="feeling" data-id="${f.id}" aria-current="${state.selected === f.id && !state.custom}">
-          <span class="f-label">${esc(f[L].label)}</span><span class="f-name">${esc(f[L].name)}</span></button></li>`).join('')
+      ? list.map((f) => {
+          const comp = companion(f.id);
+          const art = comp ? `<span class="f-art" aria-hidden="true">${window.UF_CHARS.svg(comp)}</span>` : '';
+          return `<li><button type="button" class="feeling${comp ? ' has-art' : ''}" data-id="${f.id}" aria-current="${state.selected === f.id && !state.custom}">
+          ${art}<span class="f-text"><span class="f-label">${esc(f[L].label)}</span><span class="f-name">${esc(f[L].name)}</span></span></button></li>`;
+        }).join('')
       : `<li class="empty">${esc(T[L].none)}</li>`;
     if (state.query && !state.custom) $('#hint').textContent = list.length ? T[L].matchHint(list.length) : '';
   }
 
   /* ---------- card ---------- */
+  const companion = (id) => (window.UF_COMPANIONS || {})[id] || null;
+
   function renderCard(animate) {
     const c = current(); if (!c) return;
     const L = lang();
     const site = siteReady() ? new URL(CFG.SITE_URL).host : CFG.SITE_NAME[L];
     const date = new Intl.DateTimeFormat(L === 'ja' ? 'ja-JP' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date());
     const canvas = $('#card');
-    const opts = { lang: L, theme: state.theme, no: c.no, seed: c.id === 'custom' ? state.custom : c.id, date, site };
-    window.UF_CARD.render(canvas, c.d, opts);
-    // Redraw once the rounded web font's glyphs for this card have arrived.
+    const comp = companion(c.id);
+    const opts = { lang: L, theme: state.theme, no: c.no, seed: c.id === 'custom' ? state.custom : c.id, date, site, charName: comp ? comp[L].name : '' };
     const key = JSON.stringify(opts);
     renderCard.key = key;
-    renderCard.ready = window.UF_CARD.fontsFor(c.d, L).then(() => { if (renderCard.key === key) window.UF_CARD.render(canvas, c.d, opts); });
+    // Draw right away (cached companion if ready), then redraw once the font glyphs and character image are in.
+    const imgP = comp ? window.UF_CHARS.image(c.id, comp) : Promise.resolve(null);
+    window.UF_CARD.render(canvas, c.d, { ...opts, charImg: renderCard.imgs[c.id] || null });
+    renderCard.ready = Promise.all([window.UF_CARD.fontsFor(c.d, L, opts.charName), imgP]).then(([, img]) => {
+      renderCard.imgs[c.id] = img;
+      if (renderCard.key === key) window.UF_CARD.render(canvas, c.d, { ...opts, charImg: img });
+    });
+    // Companion intro beside the card
+    $('#companion').innerHTML = comp
+      ? `<span class="companion-art" aria-hidden="true">${window.UF_CHARS.svg(comp)}</span>
+         <span><span class="companion-label">${esc(T[L].companion)}</span><strong>${esc(comp[L].name)}</strong><span class="companion-intro">${esc(comp[L].intro)}</span></span>`
+      : '';
     canvas.setAttribute('aria-label', T[L].cardAlt(c.d));
     $('#card-text').textContent = T[L].cardAlt(c.d);
     $('#share-preview').textContent = shareText();
@@ -144,6 +162,8 @@
     if (animate || wasHidden) { frame.classList.remove('shown'); requestAnimationFrame(() => requestAnimationFrame(() => frame.classList.add('shown'))); }
     if (animate) section.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
+
+  renderCard.imgs = {};
 
   function select(id) {
     state.selected = id; state.custom = null;

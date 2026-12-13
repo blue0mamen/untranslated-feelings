@@ -110,7 +110,20 @@ html[lang="ja"] .eyebrow { letter-spacing: .12em; }
   transition: border-color .5s ease, background .5s ease;
 }
 .feeling:hover, .feeling[aria-current="true"] { border-color: rgba(201, 211, 245, .5); background: rgba(201, 211, 245, .08); }
+.feeling.has-art { grid-template-columns: 56px 1fr; align-items: center; gap: 12px; padding-left: 10px; }
+.f-art svg { width: 56px; height: 56px; display: block; transition: transform .8s ease; }
+.feeling:hover .f-art svg { transform: translateY(-2px); }
+.f-text { display: grid; gap: 4px; }
 .feeling .f-label { font-size: 15px; line-height: 1.5; }
+
+/* Companion beside the card */
+.companion { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.companion:empty { display: none; }
+.companion-art svg { width: 84px; height: 84px; display: block; animation: float 6s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-4px); } }
+.companion-label { display: block; font-size: 12px; color: var(--faint); letter-spacing: .06em; }
+.companion strong { display: block; font-size: 20px; font-weight: 700; color: var(--moon); }
+.companion-intro { display: block; font-size: 13px; color: var(--sub); line-height: 1.6; margin-top: 2px; }
 .feeling .f-name { color: var(--sub); font-family: var(--serif); font-size: 13px; }
 .feeling .f-name::before { content: "✦ "; color: var(--gold); opacity: .7; }
 .empty { color: var(--sub); font-size: 14px; padding: 12px 2px; }
